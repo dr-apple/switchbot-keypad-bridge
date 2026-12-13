@@ -1,33 +1,43 @@
 esphome:
   name: switchbot-keypad-bridge
+  friendly_name: "SwitchBot Keypad Bridge"
 
 esp32:
-  board: seeed_xiao_esp32s3
-  variant: esp32s3
-  flash_size: 8MB
+  board: esp32dev
   framework:
     type: esp-idf
 
-psram:
-  mode: octal
-  speed: 80MHz
+# NimBLE benefits from extra heap when available; harmless to leave out if
+# this esp32dev board has no PSRAM chip — the component only warns, doesn't
+# require it.
+# psram:
+
+# IMPORTANT: no esp32_ble / esp32_ble_tracker / bluetooth_proxy / esp32_improv /
+# web_server here — the bridge drives NimBLE directly and owns port 80 for its
+# own setup wizard. Adding any of those will fail validation.
 
 external_components:
-  - source: github://pierluigizagaria/switchbot-keypad-bridge
+  - source: github://dr-apple/switchbot-keypad-bridge
     components: [switchbot_keypad_bridge]
 
+
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
+  networks:
+    - ssid: !secret wifi_ssid_2
+      password: !secret wifi_password_2
+    - ssid: !secret wifi_ssid_1
+      password: !secret wifi_password_1
+  min_auth_mode: WPA2
+  reboot_timeout: 15min
 
 logger:
-  level: VERBOSE
+  level: INFO
 
 api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+
 
 # TLS in the setup wizard needs a valid system clock; SNTP keeps it set
 # even before Home Assistant connects.
@@ -36,25 +46,37 @@ time:
 
 switchbot_keypad_bridge:
   keypad_action:
-    name: "Action"
+    name: "Aktion"
 
   keypad:
     name: "Keypad"
 
   linked_lock:
-    name: "Lock"
+    name: "Schloss"
 
   # Keypad and linked lock battery are read from BLE advertisements by the
-  # shared background scan below.
+  # shared background scan below. Leave both in even without a linked lock —
+  # the keypad's own battery still reports.
   keypad_battery_level:
-    name: "Keypad battery"
+    name: "Keypad Batterie"
   lock_battery_level:
-    name: "Lock battery"
-  # battery_scan_interval: 15min
+    name: "Schloss Batterie"
+  battery_scan_interval: 15min
 
   reset_button:
-    name: "Reset"
+    name: "Zurücksetzen"
 
+  # Fires "Reporting LOCKED to keypad" and re-arms Keypad Vision's face/hand
+  # auto-scan — needed because the keypad only re-arms after its OWN physical
+  # Lock button press otherwise. Trigger this from an automation whenever
+  # your actual door/lock closes (a separate smart lock, a door sensor, ...).
+  rearm_button:
+    name: "Neu scharf schalten"
+
+  # source_id: "eingang" tags every event from this bridge so the "SwitchBot
+  # Vision Keypad Ultra Customizer" integration in Home Assistant can tell
+  # it apart from other keypads that share the same event names (see its
+  # "Keypad 1 Quelle-ID" text entity, which must be set to "tor" to match).
   on_unlock:
     # method: "pin" | "fingerprint" | "nfc" | "face" | "palm" | "unknown"   index: credential slot
     - homeassistant.event:
@@ -62,9 +84,18 @@ switchbot_keypad_bridge:
         data:
           method: !lambda 'return method;'
           index: !lambda 'return to_string(index);'
-  
-  # on_lock:
-  #   - logger.log: "Locked"
+          source_id: "eingang"
 
-  # on_doorbell:
-  #   - logger.log: "Doorbell pressed"
+  on_lock:
+    - homeassistant.event:
+        event: esphome.switchbot_keypad_lock
+        data:
+          source_id: "eingang"
+
+  # Only fires on Keypad Vision (has a doorbell button); harmless no-op
+  # subscription otherwise.
+  on_doorbell:
+    - homeassistant.event:
+        event: esphome.switchbot_keypad_doorbell
+        data:
+          source_id: "eingang"
