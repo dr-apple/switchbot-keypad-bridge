@@ -43,7 +43,7 @@ from esphome.core import CORE, HexInt
 
 LOGGER = logging.getLogger(__name__)
 
-CODEOWNERS = ["@pierluigizagaria"]
+CODEOWNERS = ["@dr-apple"]
 DEPENDENCIES = ["esp32"]
 AUTO_LOAD = ["event", "text_sensor", "button", "sensor"]
 MULTI_CONF = False
@@ -145,8 +145,7 @@ CONFIG_SCHEMA = cv.Schema(
         # reports LOCKED on the keypad's next poll without needing that
         # button press. Wire it into an automation that fires whenever the
         # door/lock closes through whatever means you actually use (a
-        # separate smart lock, a door sensor, ...). See
-        # https://github.com/pierluigizagaria/switchbot-keypad-bridge/issues/14
+        # separate smart lock, a door sensor, ...).
         cv.Optional(CONF_REARM_BUTTON): button.button_schema(
             RearmButton,
             entity_category=ENTITY_CATEGORY_CONFIG,

@@ -13,7 +13,6 @@ whether that lock is virtual, physical, or both.
 [![ESPHome](https://img.shields.io/badge/ESPHome-external__component-1d97d4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![ESP32](https://img.shields.io/badge/ESP32-ESP--IDF%20%2B%20NimBLE-e7352c?logo=espressif&logoColor=white)](https://www.espressif.com/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-events%20%26%20triggers-03a9f4?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
-[![Buy Me A Coffee](https://img.shields.io/badge/support-buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pierluigizagaria)
 
 <img src="docs/pairing.gif" alt="Linking a SwitchBot Keypad through the on-device wizard" width="320">
 
@@ -359,8 +358,3 @@ If this project saved you the cost of a SwitchBot Lock, made your existing lock
 more useful, or just made your day, consider buying me a coffee. It's a great
 way to say thanks and keep the work going.
 
-<p align="center">
-  <a href="https://buymeacoffee.com/pierluigizagaria">
-    <img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=pierluigizagaria&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me A Coffee">
-  </a>
-</p>
