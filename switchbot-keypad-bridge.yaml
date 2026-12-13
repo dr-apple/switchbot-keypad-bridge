@@ -76,7 +76,7 @@ switchbot_keypad_bridge:
   # source_id: "eingang" tags every event from this bridge so the "SwitchBot
   # Vision Keypad Ultra Customizer" integration in Home Assistant can tell
   # it apart from other keypads that share the same event names (see its
-  # "Keypad 1 Quelle-ID" text entity, which must be set to "tor" to match).
+  # "Keypad 1 Quelle-ID" text entity, which must be set to "eingang" to match).
   on_unlock:
     # method: "pin" | "fingerprint" | "nfc" | "face" | "palm" | "unknown"   index: credential slot
     - homeassistant.event:
