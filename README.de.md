@@ -13,11 +13,11 @@ dieses Schloss virtuell, physisch oder beides ist.
 
 **Deutsch** · [English](README.md)
 
+[![YouTube](https://img.shields.io/badge/YouTube-Video-FF0000?logo=youtube&logoColor=white)](https://youtu.be/uthgJpB7Axs) Erklärvideo: Überblick und Einrichtung (Deutsch, 3:23 min)
+
 [![ESPHome](https://img.shields.io/badge/ESPHome-external__component-1d97d4?logo=esphome&logoColor=white)](https://esphome.io/)
 [![ESP32](https://img.shields.io/badge/ESP32-ESP--IDF%20%2B%20NimBLE-e7352c?logo=espressif&logoColor=white)](https://www.espressif.com/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-events%20%26%20triggers-03a9f4?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
-
-[![YouTube](https://img.shields.io/badge/YouTube-Video-FF0000?logo=youtube&logoColor=white)](https://youtu.be/uthgJpB7Axs) Erklärvideo: Überblick und Einrichtung (Deutsch, 3:23 min)
 
 <img src="docs/pairing.gif" alt="Verbinden eines SwitchBot Keypads über den Einrichtungsassistenten am Gerät" width="320">
 
