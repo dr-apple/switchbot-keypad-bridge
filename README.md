@@ -14,6 +14,8 @@ whether that lock is virtual, physical, or both.
 [![ESP32](https://img.shields.io/badge/ESP32-ESP--IDF%20%2B%20NimBLE-e7352c?logo=espressif&logoColor=white)](https://www.espressif.com/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-events%20%26%20triggers-03a9f4?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 
+[![YouTube](https://img.shields.io/badge/YouTube-Video-FF0000?logo=youtube&logoColor=white)](https://youtu.be/uthgJpB7Axs) Explainer video: Overview and setup (German, 3:23 min)
+
 <img src="docs/pairing.gif" alt="Linking a SwitchBot Keypad through the on-device wizard" width="320">
 
 *The on-device setup wizard — no Python scripts, no BLE sniffing, no laptop.*
