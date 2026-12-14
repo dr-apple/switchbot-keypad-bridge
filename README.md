@@ -2,6 +2,8 @@
 
 # 🔐 SwitchBot Keypad Bridge
 
+**English** · [Deutsch](README.de.md)
+
 **Use a SwitchBot Keypad locally, with or without a SwitchBot Lock.**
 
 An ESP32 that impersonates a SwitchBot Lock over Bluetooth LE. A genuine keypad
