@@ -26,6 +26,7 @@ import esphome.final_validate as fv
 from esphome import automation
 from esphome.components import button, event, sensor, text_sensor
 from esphome.components.esp32 import (
+    idf_version,
     add_idf_component,
     add_idf_sdkconfig_option,
     include_builtin_idf_component,
@@ -291,6 +292,12 @@ async def to_code(config):
         ref="2.5.0",
     )
 
+    # esp-nimble-cpp (up to and including 2.6.0) relies on uint8_t & co. being
+    # pulled in transitively. ESP-IDF 6.1 / GCC 15 no longer does that, so
+    # NimBLEEddystoneTLM.h fails to compile. Force-include <stdint.h> for C++.
+    if hasattr(cg, "add_cxx_build_flag"):
+        cg.add_cxx_build_flag("-includestdint.h")
+
     # Switch the BT stack from Bluedroid to NimBLE.
     add_idf_sdkconfig_option("CONFIG_BT_ENABLED", True)
     add_idf_sdkconfig_option("CONFIG_BT_BLUEDROID_ENABLED", False)
@@ -319,7 +326,12 @@ async def to_code(config):
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL", True)
     include_builtin_idf_component("esp_http_client")
     include_builtin_idf_component("esp-tls")
-    include_builtin_idf_component("json")
+    # cJSON was part of ESP-IDF ("json") up to 5.x; IDF 6 moved it to the
+    # component registry.
+    if idf_version() >= cv.Version(6, 0, 0):
+        add_idf_component(name="espressif/cjson", ref="1.7.19")
+    else:
+        include_builtin_idf_component("json")
 
     # pairing_ui.cpp's on-device setup wizard listens with ESP-IDF's
     # esp_http_server -- also not pulled in by anything else here, despite

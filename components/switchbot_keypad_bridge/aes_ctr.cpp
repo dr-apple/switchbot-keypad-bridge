@@ -1,7 +1,7 @@
 #include "aes_ctr.h"
 
-#include <aes/esp_aes_gcm.h>
-#include <mbedtls/gcm.h>
+#include <cstring>
+#include <vector>
 
 #include "esphome/core/log.h"
 
@@ -61,40 +61,44 @@ bool aes_ctr_xcrypt_raw_key(const uint8_t key[16], const uint8_t iv[16],
 bool aes_gcm_encrypt_raw_key(const uint8_t key[16], const uint8_t iv[12],
                              const uint8_t *input, uint8_t *output,
                              size_t length, uint8_t tag[16]) {
-  esp_gcm_context ctx;
-  esp_aes_gcm_init(&ctx);
-  int rc = esp_aes_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, key, 128);
-  if (rc == 0) {
-    rc = esp_aes_gcm_crypt_and_tag(&ctx, MBEDTLS_GCM_ENCRYPT, length,
-                                   iv, 12, nullptr, 0,
-                                   input, output, 16, tag);
-  }
-  esp_aes_gcm_free(&ctx);
-  if (rc != 0) {
-    ESP_LOGE(TAG, "AES-GCM encrypt failed (%d)", rc);
+  psa_key_attributes_t attrs = PSA_KEY_ATTRIBUTES_INIT;
+  psa_set_key_usage_flags(&attrs, PSA_KEY_USAGE_ENCRYPT);
+  psa_set_key_algorithm(&attrs, PSA_ALG_GCM);
+  psa_set_key_type(&attrs, PSA_KEY_TYPE_AES);
+  psa_set_key_bits(&attrs, 128);
+
+  psa_key_id_t key_id = PSA_KEY_ID_NULL;
+  psa_status_t status = psa_import_key(&attrs, key, 16, &key_id);
+  psa_reset_key_attributes(&attrs);
+  if (status != PSA_SUCCESS) {
+    ESP_LOGE(TAG, "AES key import failed (%d)", static_cast<int>(status));
     return false;
   }
+
+  // PSA returns ciphertext and tag in one buffer.
+  std::vector<uint8_t> sealed(length + 16);
+  size_t sealed_len = 0;
+  status = psa_aead_encrypt(key_id, PSA_ALG_GCM, iv, 12, nullptr, 0, input, length,
+                            sealed.data(), sealed.size(), &sealed_len);
+  psa_destroy_key(key_id);
+  if (status != PSA_SUCCESS || sealed_len != sealed.size()) {
+    ESP_LOGE(TAG, "AES-GCM encrypt failed (%d)", static_cast<int>(status));
+    return false;
+  }
+  std::memcpy(output, sealed.data(), length);
+  std::memcpy(tag, sealed.data() + length, 16);
   return true;
 }
 
 bool aes_gcm_decrypt_raw_key(const uint8_t key[16], const uint8_t iv[12],
                              const uint8_t *input, uint8_t *output,
                              size_t length) {
-  uint8_t ignored_tag[16];
-  esp_gcm_context ctx;
-  esp_aes_gcm_init(&ctx);
-  int rc = esp_aes_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, key, 128);
-  if (rc == 0) {
-    rc = esp_aes_gcm_crypt_and_tag(&ctx, MBEDTLS_GCM_DECRYPT, length,
-                                   iv, 12, nullptr, 0,
-                                   input, output, sizeof(ignored_tag), ignored_tag);
-  }
-  esp_aes_gcm_free(&ctx);
-  if (rc != 0) {
-    ESP_LOGE(TAG, "AES-GCM decrypt failed (%d)", rc);
-    return false;
-  }
-  return true;
+  // PSA only decrypts GCM with a verifiable tag. The GCM payload is plain CTR
+  // starting at counter block IV || 2, so use that.
+  uint8_t counter[16] = {0};
+  std::memcpy(counter, iv, 12);
+  counter[15] = 2;
+  return aes_ctr_xcrypt_raw_key(key, counter, input, output, length);
 }
 
 }  // namespace switchbot_keypad_bridge
